@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>API Security Demo</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <div class="container">
+    <div class="hero">
+      <div>
+        <p class="eyebrow">Node.js + Express</p>
+        <h1>Демо уязвимого и защищённого API управления пользователями</h1>
+        <p class="subtitle">Можно проверить раскрытие лишних данных, небезопасное обновление и фильтрацию ответов прямо через браузер.</p>
+      </div>
+    </div>
+
+    <div class="grid two">
+      <section class="card danger">
+        <h2>Уязвимая версия</h2>
+        <p>Показывает пароли, внутренние ID и позволяет менять роль без проверки прав.</p>
+        <a class="button danger" href="/vulnerable">Открыть /vulnerable</a>
+      </section>
+
+      <section class="card safe">
+        <h2>Защищённая версия</h2>
+        <p>Скрывает чувствительные поля, проверяет admin_token и разрешает обновлять только email и password.</p>
+        <a class="button safe" href="/secure">Открыть /secure</a>
+      </section>
+    </div>
+
+    <section class="card">
+      <h2>Быстрая проверка API через curl</h2>
+      <div class="code-block">curl http://localhost:3000/api/vulnerable/users</div>
+      <div class="code-block">curl -X PUT -H "Content-Type: application/json" -d '{"role":"admin"}' http://localhost:3000/api/vulnerable/users/2</div>
+      <div class="code-block">curl http://localhost:3000/api/secure/users</div>
+      <div class="code-block">curl -X PUT -H "Content-Type: application/json" -d '{"role":"admin"}' "http://localhost:3000/api/secure/users/2?token=admin_token"</div>
+    </section>
+  </div>
+</body>
+</html>

@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title><%= title %></title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <div class="container narrow">
+    <section class="card">
+      <h1><%= title %></h1>
+      <h2>Отправленные данные</h2>
+      <pre class="json"><%= JSON.stringify(payload, null, 2) %></pre>
+      <h2>Результат</h2>
+      <pre class="json"><%= JSON.stringify(result, null, 2) %></pre>
+      <a class="button" href="<%= backUrl %>">Назад</a>
+    </section>
+  </div>
+</body>
+</html>

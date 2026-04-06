@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Уязвимое API</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <div class="container">
+    <div class="topbar">
+      <a class="link" href="/">← На главную</a>
+      <form action="/reset" method="POST"><button class="button ghost">Сбросить данные</button></form>
+    </div>
+
+    <section class="card danger">
+      <h1>Уязвимая версия API</h1>
+      <p>Здесь специально оставлены уязвимости: раскрытие лишних данных, отсутствие проверки прав и mass assignment.</p>
+    </section>
+
+    <section class="card">
+      <h2>Что уже видно как уязвимость</h2>
+      <div class="code-block">GET /api/vulnerable/users</div>
+      <p>Этот эндпоинт отдаёт весь объект пользователя, включая <b>password</b>, <b>id</b>, <b>internalId</b> и даже <b>passwordHash</b>.</p>
+    </section>
+
+    <section class="card">
+      <h2>Текущие пользователи</h2>
+      <table>
+        <thead>
+          <tr><th>ID</th><th>Username</th><th>Password</th><th>Email</th><th>Role</th><th>Internal ID</th><th>Password Hash</th></tr>
+        </thead>
+        <tbody>
+          <% users.forEach(user => { %>
+            <tr>
+              <td><%= user.id %></td>
+              <td><%= user.username %></td>
+              <td><%= user.password %></td>
+              <td><%= user.email %></td>
+              <td><%= user.role %></td>
+              <td><%= user.internalId %></td>
+              <td class="small"><%= user.passwordHash %></td>
+            </tr>
+          <% }) %>
+        </tbody>
+      </table>
+    </section>
+
+    <section class="grid two">
+      <section class="card">
+        <h2>Эксплуатация через фронт</h2>
+        <p>Попробуй изменить обычного пользователя и сделать его админом.</p>
+        <form action="/demo/vulnerable/update/2" method="POST" class="stack">
+          <label>Email
+            <input type="email" name="email" value="user1-hacked@test.com" />
+          </label>
+          <label>Role
+            <input type="text" name="role" value="admin" />
+          </label>
+          <label>Internal ID
+            <input type="text" name="internalId" value="INT-HACKED-999" />
+          </label>
+          <label>Password
+            <input type="text" name="password" value="newsecret" />
+          </label>
+          <button class="button danger" type="submit">Изменить пользователя без проверок</button>
+        </form>
+      </section>
+
+      <section class="card">
+        <h2>Эксплуатация через curl</h2>
+        <div class="code-block">curl http://localhost:3000/api/vulnerable/users</div>
+        <div class="code-block">curl -X PUT -H "Content-Type: application/json" -d '<%= samplePayload %>' http://localhost:3000/api/vulnerable/users/2</div>
+        <p>После второго запроса пользователь <b>user1</b> станет <b>admin</b> без какого-либо токена.</p>
+      </section>
+    </section>
+
+    <section class="card">
+      <h2>Логи</h2>
+      <% if (logs.length === 0) { %>
+        <p>Логи пока пусты.</p>
+      <% } else { %>
+        <ul class="log-list">
+          <% logs.forEach(log => { %>
+            <li><b><%= log.time %></b> — <%= log.type %> — <%= log.details %></li>
+          <% }) %>
+        </ul>
+      <% } %>
+    </section>
+  </div>
+</body>
+</html>

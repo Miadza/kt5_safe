@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Защищённое API</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <div class="container">
+    <div class="topbar">
+      <a class="link" href="/">← На главную</a>
+      <form action="/reset" method="POST"><button class="button ghost">Сбросить данные</button></form>
+    </div>
+
+    <section class="card safe">
+      <h1>Защищённая версия API</h1>
+      <p>Здесь включены фильтрация ответов, проверка прав, whitelist обновляемых полей и bcrypt для паролей.</p>
+    </section>
+
+    <section class="card">
+      <h2>Что теперь отдаёт API</h2>
+      <div class="code-block">GET /api/secure/users</div>
+      <p>В ответе только безопасные поля: <b>username</b>, <b>email</b>, <b>role</b>.</p>
+    </section>
+
+    <section class="card">
+      <h2>Безопасный список пользователей</h2>
+      <table>
+        <thead>
+          <tr><th>Username</th><th>Email</th><th>Role</th></tr>
+        </thead>
+        <tbody>
+          <% safeUsers.forEach(user => { %>
+            <tr>
+              <td><%= user.username %></td>
+              <td><%= user.email %></td>
+              <td><%= user.role %></td>
+            </tr>
+          <% }) %>
+        </tbody>
+      </table>
+    </section>
+
+    <section class="grid two">
+      <section class="card">
+        <h2>Проверка через фронт</h2>
+        <form action="/demo/secure/update/2" method="POST" class="stack">
+          <label>Admin token
+            <input type="text" name="token" placeholder="например admin_token" />
+          </label>
+          <label>Email
+            <input type="email" name="email" value="user1-safe@test.com" />
+          </label>
+          <label>Password
+            <input type="text" name="password" value="newpass123" />
+          </label>
+          <label>Role (должно быть запрещено)
+            <input type="text" name="role" value="admin" />
+          </label>
+          <button class="button safe" type="submit">Попробовать безопасное обновление</button>
+        </form>
+        <p class="hint">Для успешного обновления введи <b>admin_token</b>. Поле <b>role</b> всё равно будет отклонено как недопустимое.</p>
+      </section>
+
+      <section class="card">
+        <h2>Проверка через curl</h2>
+        <div class="code-block">curl http://localhost:3000/api/secure/users</div>
+        <div class="code-block">curl -X PUT -H "Content-Type: application/json" -d '{"role":"admin"}' http://localhost:3000/api/secure/users/2</div>
+        <div class="code-block">curl -X PUT -H "Content-Type: application/json" -d '{"email":"user1-new@test.com"}' "http://localhost:3000/api/secure/users/2?token=admin_token"</div>
+      </section>
+    </section>
+
+    <section class="card">
+      <h2>Логи доступа и отклонённых попыток</h2>
+      <% if (logs.length === 0) { %>
+        <p>Логи пока пусты.</p>
+      <% } else { %>
+        <ul class="log-list">
+          <% logs.forEach(log => { %>
+            <li><b><%= log.time %></b> — <%= log.type %> — <%= log.details %></li>
+          <% }) %>
+        </ul>
+      <% } %>
+    </section>
+  </div>
+</body>
+</html>

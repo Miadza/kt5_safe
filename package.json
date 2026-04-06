@@ -1,0 +1,14 @@
+{
+  "name": "api-security-demo",
+  "version": "1.0.0",
+  "description": "Demo Express app showing vulnerable and secure user management API",
+  "main": "app.js",
+  "scripts": {
+    "start": "node app.js"
+  },
+  "dependencies": {
+    "bcrypt": "^5.1.1",
+    "ejs": "^5.0.1",
+    "express": "^4.21.2"
+  }
+}
